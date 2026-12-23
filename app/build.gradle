@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' version '9.5.3' }
+
+android {
+    namespace 'ink.dsh.mobile'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'ink.dsh.mobile'
+        minSdk 28
+        targetSdk 28
+        versionCode 2
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    androidResources {
+        noCompress += ['gz', 'tar']
+    }
+
+    lint {
+        // targetSdk 28 is intentional: proot must execute the private Debian tree
+        // from the app's private data directory on modern Android.
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'org.apache.commons:commons-compress:1.27.1'
+    implementation 'commons-io:commons-io:2.18.0'
+}
