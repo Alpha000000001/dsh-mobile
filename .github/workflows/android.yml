@@ -22,13 +22,20 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK tools
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform and build tools
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+          set -e
+          SDK=/usr/local/lib/android/sdk
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SM" ]; then
+            SM=$(find "$SDK/cmdline-tools" -maxdepth 3 -path '*/bin/sdkmanager' | sort | tail -1)
+          fi
+          if [ -z "$SM" ] || [ ! -x "$SM" ]; then echo "sdkmanager not found"; exit 1; fi
+          echo "sdkmanager: $SM"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
 
       - name: Build release APK (unsigned)
         run: |
